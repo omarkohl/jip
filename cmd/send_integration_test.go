@@ -111,6 +111,17 @@ func newMockService() *mockService {
 func (m *mockService) Owner() string { return m.owner }
 func (m *mockService) Repo() string  { return m.repo }
 
+func (m *mockService) GetPR(number int) (*gh.PRInfo, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	pr := m.prs[number]
+	if pr == nil {
+		return nil, fmt.Errorf("PR #%d not found", number)
+	}
+	cp := *pr
+	return &cp, nil
+}
+
 func (m *mockService) GetAuthenticatedUser() (string, error) {
 	return "testuser", nil
 }
@@ -178,7 +189,8 @@ func (m *mockService) LookupPRsByBranch(branches []string) (map[string]*gh.PRInf
 	for _, branch := range branches {
 		for _, pr := range m.prs {
 			if pr.HeadRefName == branch && pr.State == "OPEN" {
-				result[branch] = pr
+				cp := *pr
+				result[branch] = &cp
 				break
 			}
 		}
@@ -985,7 +997,7 @@ func TestIntegration_SendDiffSinceJipUsesRecordedBase(t *testing.T) {
 	// Simulate desync: the PR's recorded jip push is still commit1 even though
 	// the remote head is now commit2.
 	mock.mu.Lock()
-	mock.prs[prNumber].Body = gh.WithPushedCommitMarker("feat: add f", commit1)
+	mock.prs[prNumber].Body, _ = gh.MergePRBody("", gh.WithPushedCommitMarker("feat: add f", commit1), "")
 	mock.comments[prNumber] = nil
 	mock.mu.Unlock()
 
@@ -1045,7 +1057,7 @@ func TestIntegration_SendDiffSinceJipCommitNotLocal(t *testing.T) {
 	}
 	// Record a commit that does not exist in the local repo.
 	missing := "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
-	mock.prs[prNumber].Body = gh.WithPushedCommitMarker("feat: add f", missing)
+	mock.prs[prNumber].Body, _ = gh.MergePRBody("", gh.WithPushedCommitMarker("feat: add f", missing), "")
 	mock.comments[prNumber] = nil
 	mock.mu.Unlock()
 
@@ -1245,6 +1257,9 @@ func TestIntegration_SendSkipsFetchForUpstreamURL(t *testing.T) {
 	}, &buf)
 	if err != nil {
 		t.Fatalf("send failed: %v\nOutput:\n%s", err, buf.String())
+	}
+	if !strings.Contains(buf.String(), "warning: PR template not read") || len(mock.prs) != 1 {
+		t.Fatalf("expected PR without template and a warning, got %d PR(s):\n%s", len(mock.prs), buf.String())
 	}
 
 	// Should only fetch origin, not the URL.

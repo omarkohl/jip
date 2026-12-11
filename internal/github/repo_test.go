@@ -15,6 +15,8 @@ func TestParseRepoFromURL_HTTPS(t *testing.T) {
 		{"https://github.com/owner/repo", "owner", "repo"},
 		{"https://github.com/example-org/leafy.git", "example-org", "leafy"},
 		{"http://github.com/owner/repo.git", "owner", "repo"},
+		{"https://github.com/owner/site.example.com.git", "owner", "site.example.com"},
+		{"https://github.com/owner/site.example.com", "owner", "site.example.com"},
 	}
 	for _, tt := range tests {
 		owner, repo, err := ParseRepoFromURL(tt.url)
@@ -38,6 +40,8 @@ func TestParseRepoFromURL_SSH(t *testing.T) {
 		{"git@github.com:owner/repo.git", "owner", "repo"},
 		{"git@github.com:owner/repo", "owner", "repo"},
 		{"git@github.com:example-org/leafy.git", "example-org", "leafy"},
+		{"git@github.com:owner/site.example.com.git", "owner", "site.example.com"},
+		{"git@github.com:owner/site.example.com", "owner", "site.example.com"},
 	}
 	for _, tt := range tests {
 		owner, repo, err := ParseRepoFromURL(tt.url)
