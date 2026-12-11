@@ -7,8 +7,8 @@ import (
 )
 
 var (
-	httpsRe = regexp.MustCompile(`https?://([^/]+)/([^/]+)/([^/.]+)`)
-	sshRe   = regexp.MustCompile(`[^@]+@([^:]+):([^/]+)/([^/.]+)`)
+	httpsRe = regexp.MustCompile(`https?://([^/]+)/([^/]+)/([^/]+)`)
+	sshRe   = regexp.MustCompile(`[^@]+@([^:]+):([^/]+)/([^/]+)`)
 )
 
 // ParseRepoFromURL extracts owner and repo name from a github.com remote URL.
