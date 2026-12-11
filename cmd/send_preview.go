@@ -54,8 +54,8 @@ func newPreviewService(service gh.Service, w io.Writer) *previewService {
 
 func (s *previewService) GetPR(number int) (*gh.PRInfo, error) {
 	if pr := s.prs[number]; pr != nil {
-		copy := *pr
-		return &copy, nil
+		cp := *pr
+		return &cp, nil
 	}
 	return s.Service.GetPR(number)
 }
@@ -68,8 +68,8 @@ func (s *previewService) LookupPRsByBranch(branches []string) (map[string]*gh.PR
 	result := make(map[string]*gh.PRInfo, len(prs))
 	for name, pr := range prs {
 		if pr != nil {
-			copy := *pr
-			result[name] = &copy
+			cp := *pr
+			result[name] = &cp
 		}
 	}
 	return result, nil
@@ -116,13 +116,13 @@ func (s *previewService) FindStackForPR(number int) (*gh.Stack, error) {
 	if s.removed[st.Number] {
 		return nil, nil
 	}
-	if copy, ok := s.stacks[st.Number]; ok {
-		return copy, nil
+	if cached, ok := s.stacks[st.Number]; ok {
+		return cached, nil
 	}
-	copy := *st
-	copy.PullRequests = slices.Clone(st.PullRequests)
-	s.stacks[st.Number] = &copy
-	return &copy, nil
+	cp := *st
+	cp.PullRequests = slices.Clone(st.PullRequests)
+	s.stacks[st.Number] = &cp
+	return &cp, nil
 }
 
 func (s *previewService) Unstack(number int) (bool, error) {

@@ -118,8 +118,8 @@ func (m *mockService) GetPR(number int) (*gh.PRInfo, error) {
 	if pr == nil {
 		return nil, fmt.Errorf("PR #%d not found", number)
 	}
-	copy := *pr
-	return &copy, nil
+	cp := *pr
+	return &cp, nil
 }
 
 func (m *mockService) GetAuthenticatedUser() (string, error) {
@@ -189,8 +189,8 @@ func (m *mockService) LookupPRsByBranch(branches []string) (map[string]*gh.PRInf
 	for _, branch := range branches {
 		for _, pr := range m.prs {
 			if pr.HeadRefName == branch && pr.State == "OPEN" {
-				copy := *pr
-				result[branch] = &copy
+				cp := *pr
+				result[branch] = &cp
 				break
 			}
 		}
